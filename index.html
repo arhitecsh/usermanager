@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <script src="main.js" type="module" defer></script>
+    <title>Document</title>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="header__title">Users</h1>
+        </header>
+
+        <!-- Форма создания пользователя -->
+        <form class="create-user-form" id="createUserForm">
+            <div class="form-group">
+                <label class="form-label" for="userName">Name</label>
+                <input type="text" id="userName" class="form-input" placeholder="Enter name">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="userCity">City</label>
+                <input type="text" id="userCity" class="form-input" placeholder="Enter city">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="userImage">Image</label>
+                <select id="userImage" class="form-select">
+                    <option value="">Select image</option>
+                    <option value="https://images.dog.ceo/breeds/retriever-golden/n02099601_100.jpg">Golden Retriever
+                    </option>
+                    <option value="https://images.dog.ceo/breeds/retriever-labrador/n02099712_100.jpg">Labrador</option>
+                    <option value="https://images.dog.ceo/breeds/husky/n02110185_100.jpg">Husky</option>
+                    <option value="https://images.dog.ceo/breeds/beagle/n02088364_100.jpg">Beagle</option>
+                    <option value="https://images.dog.ceo/breeds/poodle-standard/n02113799_100.jpg">Poodle</option>
+                    <option value="https://cataas.com/cat/0">Cat 1</option>
+                    <option value="https://cataas.com/cat/1">Cat 2</option>
+                    <option value="https://cataas.com/cat/2">Cat 3</option>
+                    <option value="https://cataas.com/cat/3">Cat 4</option>
+                    <option value="https://cataas.com/cat/4">Cat 5</option>
+                </select>
+            </div>
+            <button type="submit" id="createUserBtn" class="btn btn--primary">Create User</button>
+        </form>
+
+        <!-- Список пользователей (пустой, заполняется через JS) -->
+        <section class="users-grid" id="usersGrid"></section>
+    </div>
+
+    <!-- Template карточки пользователя -->
+    <template id="userCardTemplate">
+        <article class="user-card" data-user-id="">
+            <div class="user-card__header">
+                <h3 class="user-card__name" data-field="name"></h3>
+                <div class="user-card__actions">
+                    <button class="user-card__btn user-card__btn--edit" data-action="edit" title="Edit">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
+                    </button>
+                    <button class="user-card__btn user-card__btn--delete" data-action="delete" title="Delete">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="user-card__body">
+                <p class="user-card__info" data-field="city"></p>
+            </div>
+            <div class="user-card__image-wrapper">
+                <img class="user-card__image" src="" alt="User photo" data-field="image">
+            </div>
+        </article>
+    </template>
+
+    <!-- Модальное окно редактирования -->
+    <div class="modal-overlay" id="modalOverlay" data-modal="edit">
+        <div class="modal" id="editModal" role="dialog" aria-labelledby="modalTitle">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modalTitle">Edit User</h2>
+                <button class="modal__close" id="modalClose" aria-label="Close modal">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <form class="modal__form" id="editForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label class="form-label" for="editName">Name</label>
+                    <input type="text" id="editName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editCity">City</label>
+                    <input type="text" id="editCity" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editImage">Image</label>
+                    <select id="editImage" class="form-select">
+                        <option value="">Select image</option>
+                        <option value="https://images.dog.ceo/breeds/retriever-golden/n02099601_100.jpg">Golden
+                            Retriever</option>
+                        <option value="https://images.dog.ceo/breeds/retriever-labrador/n02099712_100.jpg">Labrador
+                        </option>
+                        <option value="https://images.dog.ceo/breeds/husky/n02110185_100.jpg">Husky</option>
+                        <option value="https://images.dog.ceo/breeds/beagle/n02088364_100.jpg">Beagle</option>
+                        <option value="https://images.dog.ceo/breeds/poodle-standard/n02113799_100.jpg">Poodle</option>
+                        <option value="https://cataas.com/cat/0">Cat 1</option>
+                        <option value="https://cataas.com/cat/1">Cat 2</option>
+                        <option value="https://cataas.com/cat/2">Cat 3</option>
+                        <option value="https://cataas.com/cat/3">Cat 4</option>
+                        <option value="https://cataas.com/cat/4">Cat 5</option>
+                    </select>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--secondary" id="cancelEditBtn">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="saveBtn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
